@@ -1,0 +1,186 @@
+[
+    {
+        "id": "tab_sujet1_convoyeur",
+        "type": "tab",
+        "label": "Sujet 1 - Convoyeur",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "broker_hivemq",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
+        "id": "mqtt_in_mesures",
+        "type": "mqtt in",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Mesures du poste",
+        "topic": "mundiapolis/2aci/indus/g1/convoyeur/+",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_hivemq",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "debug_trames",
+                "fn_regles_alerte"
+            ]
+        ]
+    },
+    {
+        "id": "debug_trames",
+        "type": "debug",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Trames reçues",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 420,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "fn_regles_alerte",
+        "type": "function",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Règles d'alerte (Sujet 1)",
+        "func": "// Règles d'alerte du Sujet 1 (Moteur convoyeur)\nconst SEUILS = {\n    temp: { max: 70 },     // °C : surchauffe moteur\n    vib: { max: 7.1 },     // mm/s : vibration anormale (ISO 10816)\n    courant: { max: 4.8 }  // A : surcharge électrique\n};\n\nconst data = msg.payload;\nif (!data || typeof data !== 'object' || !data.grandeur) {\n    return null;\n}\n\nconst g = data.grandeur;\nconst regle = SEUILS[g];\nif (!regle) return null;\n\nconst val = Number(data.valeur);\nconst estEnAlerte = (regle.max !== undefined && val > regle.max) || (regle.min !== undefined && val < regle.min);\n\n// Mémorisation de l'état précédent pour ne publier qu'au changement d'état\nconst etats = context.get('etats') || {};\nconst etatPrecedent = etats[g] || false;\n\nif (estEnAlerte !== etatPrecedent) {\n    etats[g] = estEnAlerte;\n    context.set('etats', etats);\n\n    const niveau = estEnAlerte ? 'ALERTE' : 'RETOUR_NORMAL';\n    node.status({\n        fill: estEnAlerte ? 'red' : 'green',\n        shape: 'dot',\n        text: `${g}: ${niveau} (${val} ${data.unite})`\n    });\n\n    const parts = msg.topic.split('/');\n    parts[parts.length - 1] = `alerte/${g}`;\n\n    return {\n        topic: parts.join('/'),\n        payload: {\n            groupe: data.groupe,\n            grandeur: g,\n            valeur: val,\n            unite: data.unite,\n            seuil: regle,\n            niveau: niveau,\n            seq: data.seq\n        }\n    };\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 180,
+        "wires": [
+            [
+                "mqtt_out_alerte",
+                "debug_alertes"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_alerte",
+        "type": "mqtt out",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Publier Alerte",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_hivemq",
+        "x": 720,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "debug_alertes",
+        "type": "debug",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Alertes",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "inject_on",
+        "type": "inject",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Commande ON",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "ON",
+        "payloadType": "str",
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "inject_off",
+        "type": "inject",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Commande OFF",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "OFF",
+        "payloadType": "str",
+        "x": 160,
+        "y": 360,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_cmd",
+        "type": "mqtt out",
+        "z": "tab_sujet1_convoyeur",
+        "name": "Commande vers le poste",
+        "topic": "mundiapolis/2aci/indus/g1/convoyeur/cmd",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_hivemq",
+        "x": 450,
+        "y": 330,
+        "wires": []
+    }
+]
