@@ -110,12 +110,15 @@ Ne cocher ces éléments qu'après les avoir testés. Les seuils de départ sont
 
 ## Organisation du dépôt et livrables
 
+Les captures d'écran et vidéos de démonstration sont regroupées dans le dossier [`preuves/`](./preuves/README.md).
+
 ```text
 .
 ├── README.md
 ├── noeud/       # simulateur ou code ESP32
 ├── nodered/     # flux Node-RED exporté en JSON
-└── docs/        # cahier des charges, architecture, preuves et livrables
+├── docs/        # cahier des charges, architecture et livrables
+└── preuves/     # captures d'écran et vidéos de démonstration
 ```
 
 Éléments déjà déposés :
