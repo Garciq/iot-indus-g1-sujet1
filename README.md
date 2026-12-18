@@ -2,7 +2,7 @@
 
 Projet IoT industriel du groupe **G1**, sujet 1 : surveiller un moteur de convoyeur afin de repérer les signes de panne avant qu'un roulement ne casse.
 
-> **État du projet :** la simulation a été réalisée. Le code de simulation et les autres éléments de la chaîne doivent encore être déposés ici et leur fonctionnement documenté au fur et à mesure. Les cases de suivi ci-dessous ne sont pas des preuves de réalisation.
+> **État du dépôt :** le simulateur Python, deux exports Node-RED et le rapport technique sont disponibles dans le dépôt. Ils constituent les éléments de travail déposés, pas une preuve que toute la chaîne a été validée de bout en bout. Le rapport indique que des campagnes d’essais quantitatives restent à documenter.
 
 ## Équipe et rôles
 
@@ -67,14 +67,14 @@ Les trames de mesure suivent le format du module :
 
 ## Lancement de la simulation
 
-Déposer le fichier de simulation fourni pour le cours dans `noeud/projet_simulateur.py`, puis, depuis la racine du dépôt :
+Depuis la racine du dépôt, installer la dépendance et lancer le simulateur :
 
 ```bash
 python -m pip install -r requirements.txt
 python noeud/projet_simulateur.py
 ```
 
-Dans le terminal du simulateur, saisir `defaut` pour simuler une dérive, `ok` pour revenir à la normale et `q` pour quitter proprement. Les mesures sont publiées environ toutes les deux secondes, selon le simulateur du cours.
+Dans le terminal du simulateur, saisir `defaut` pour simuler une dérive, `ok` pour revenir à la normale et `q` pour quitter proprement. Les mesures synthétiques sont publiées environ toutes les deux secondes. Les commandes MQTT reçues sont actuellement affichées dans le terminal, mais ne changent pas le comportement du simulateur.
 
 ## Lancement de Node-RED
 
@@ -85,12 +85,14 @@ npm install -g node-red
 node-red
 ```
 
-Ouvrir <http://127.0.0.1:1880>, importer le flux du cours, configurer les topics pour `g1/convoyeur`, vérifier les seuils ci-dessus et cliquer sur **Deploy**. Le flux exporté par l'équipe devra être enregistré dans `nodered/`. Si le dashboard est utilisé, installer le module `@flowfuse/node-red-dashboard` depuis le gestionnaire de palette Node-RED.
+Ouvrir <http://127.0.0.1:1880>, choisir **Import** et importer un des fichiers JSON ci-dessous, puis cliquer sur **Deploy**. Le flux complet utilise `@flowfuse/node-red-dashboard` (à installer depuis le gestionnaire de palette Node-RED).
 
 Deux flux sont disponibles dans ce dépôt :
 
 - `nodered/projet_flux_nodered.json` : flux simple avec mesures, alertes et commandes.
 - `nodered/flux_complet_sujet1.json` : version avec dashboard, moyenne mobile, tendances et historique CSV.
+
+**À harmoniser avant une démonstration intégrée :** le rapport utilise la racine MQTT `mundiapolis/2aci/indus/g1/convoyeur1/`, tandis que le simulateur et les deux flux de ce dépôt utilisent `mundiapolis/2aci/indus/g1/convoyeur/`. Le simulateur produit des valeurs synthétiques ; il ne remplace pas la validation avec les capteurs physiques.
 
 ## Vérifications et exigences de la démonstration
 
@@ -115,18 +117,23 @@ Ne cocher ces éléments qu'après les avoir testés. Les seuils de départ sont
 └── docs/        # cahier des charges, architecture, preuves et livrables
 ```
 
-À ajouter au dépôt au fur et à mesure :
+Éléments déjà déposés :
+
+- `noeud/projet_simulateur.py` : simulateur MQTT avec mode défaut.
+- `nodered/projet_flux_nodered.json` : flux de réception, alertes et commandes.
+- `nodered/flux_complet_sujet1.json` : flux avec interface, traitement et historique CSV.
+- `docs/Rapport_Projet_Maintenance_Conditionnelle_Convoyeur_G1_V2.docx` : rapport technique fourni par l’équipe.
+- `docs/journal-contributions.csv` : modèle de journal, à compléter avec les contributions réelles.
+
+Livrables restant à ajouter ou à compléter :
 
 - `docs/cahier-des-charges.pdf` : cahier des charges final.
 - `docs/architecture.png` ou `docs/architecture.pdf` : schéma des cinq couches avec les composants, topics et flux.
-- `nodered/flux-convoyeur.json` : export du flux Node-RED.
 - `docs/historique.csv` : exemple d'historique d'au moins 10 minutes.
-- `docs/rapport.pdf` : rapport final de 4 à 6 pages.
 - `docs/slides.pdf` : présentation de 10 diapositives maximum.
 - `docs/video-demo.mp4` : vidéo de secours de 60 à 90 secondes.
-- Le journal de contribution est tenu dans un tableur partagé par l'équipe; le fichier `docs/journal-contributions.csv` peut servir de modèle.
 
-Le dépôt doit rester privé. Inviter chaque membre et l'enseignant dans **Settings → Collaborators**. Pour contribuer depuis le site GitHub : ouvrir le dépôt, choisir **Add file → Upload files**, déposer les fichiers, écrire un message précis (par exemple `Ajout du flux Node-RED`) puis valider avec **Commit changes**. Chaque étudiant doit effectuer ses propres commits avec son compte et inscrire une preuve (commit, capture ou photo), la tâche et la durée dans le journal.
+Ce dépôt étant public, son contenu est visible par tous. N’y ajoutez pas de mots de passe, données personnelles ou informations confidentielles. Chaque étudiant doit effectuer ses propres commits avec son compte et inscrire une preuve (commit, capture ou photo), la tâche et la durée dans le journal.
 
 ## Broker MQTT et confidentialité
 
