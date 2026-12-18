@@ -12,6 +12,7 @@ Projet IoT industriel du groupe **G1**, sujet 1 : surveiller un moteur de convoy
 | KOUMBA SANFO | Responsable nœud et capteurs |
 | JDD (nom complet à préciser) | Chef de projet / intégrateur |
 | MOUSSA | Responsable supervision |
+| LOBA Ervine | Responsable documentation |
 
 Chaque membre utilise son propre compte GitHub pour déposer sa contribution et renseigne le journal de contribution.
 
